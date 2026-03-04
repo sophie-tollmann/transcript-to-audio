@@ -1,0 +1,8 @@
+.env
+transcript.txt
+prompt.txt
+output.mp3
+__pycache__/
+*.pyc
+.venv/
+venv/

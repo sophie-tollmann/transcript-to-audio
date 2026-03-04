@@ -1,0 +1,4 @@
+gtts
+google-generativeai
+python-dotenv
+requests

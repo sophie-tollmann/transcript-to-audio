@@ -1,0 +1,8 @@
+Erstelle eine prägnante Zusammenfassung des folgenden Transkripts.
+
+Stil: Neutral und informativ
+Fokus: Wichtigste Punkte, Entscheidungen und nächste Schritte
+Länge: maximal 200 Wörter
+Sprache: Deutsch
+
+Wichtig: Kein Fülltext. Nur das Wesentliche. Fließender Text, kein Aufzählungsformat.
