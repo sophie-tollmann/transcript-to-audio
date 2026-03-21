@@ -24,7 +24,7 @@ load_dotenv()
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
 BASE_DIR = Path(__file__).parent
 
@@ -41,24 +41,27 @@ def load_text(path: str, label: str) -> str:
     return text
 
 
-def rewrite_with_gemini(transcript: str, prompt: str) -> str:
-    if not GEMINI_API_KEY:
-        print("❌ GEMINI_API_KEY fehlt in .env")
+def rewrite_with_claude(transcript: str, prompt: str) -> str:
+    if not ANTHROPIC_API_KEY:
+        print("❌ ANTHROPIC_API_KEY fehlt in .env oder Umgebungsvariablen")
         print("   → Trage deinen Key in die .env Datei ein oder nutze --no-llm")
         sys.exit(1)
 
     try:
-        import google.generativeai as genai
+        import anthropic
     except ImportError:
-        print("❌ google-generativeai nicht installiert: pip install google-generativeai")
+        print("❌ anthropic nicht installiert: pip install anthropic")
         sys.exit(1)
 
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-1.5-flash")
+    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     full_prompt = f"{prompt}\n\nTranskript:\n{transcript}"
-    print("⚙️  Gemini verarbeitet Transkript...")
-    response = model.generate_content(full_prompt)
-    return response.text
+    print("⚙️  Claude verarbeitet Transkript...")
+    message = client.messages.create(
+        model="claude-opus-4-6",
+        max_tokens=4096,
+        messages=[{"role": "user", "content": full_prompt}],
+    )
+    return message.content[0].text
 
 
 def generate_audio(text: str, output_path: str, lang: str):
@@ -115,7 +118,7 @@ def main():
             prompt = load_text(BASE_DIR / "prompt.txt", "prompt.txt")
             print("📋 Nutze prompt.txt")
 
-        text = rewrite_with_gemini(transcript, prompt)
+        text = rewrite_with_claude(transcript, prompt)
 
     # Generate audio
     output_path = BASE_DIR / "output.mp3"
